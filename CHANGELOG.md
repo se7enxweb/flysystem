@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.11 - 2026-10-24
+
+### Security
+
+- Paths with malformed UTF-8 are rejected as corrupted (CVE-2026-102601). `preg_match()` returns `false` for
+  invalid UTF-8, which the control-character check treated as a clean path. Backport of the fix of 3.35.3.
+
+### Changed
+
+- Published as `se7enxweb/flysystem`, which replaces `league/flysystem` at its own version, to carry security
+  fixes for the 1.x line that upstream no longer maintains.
+
 ## 1.1.10 - 2022-10-04
 
 ### Fixed

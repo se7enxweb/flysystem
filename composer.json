@@ -1,5 +1,5 @@
 {
-    "name": "league/flysystem",
+    "name": "se7enxweb/flysystem",
     "type": "library",
     "description": "Filesystem abstraction: Many filesystems, one API.",
     "keywords": [
@@ -20,6 +20,9 @@
             "email": "info@frenky.net"
         }
     ],
+    "replace": {
+        "league/flysystem": "self.version"
+    },
     "require": {
         "php": "^7.2.5 || ^8.0",
         "ext-fileinfo": "*",

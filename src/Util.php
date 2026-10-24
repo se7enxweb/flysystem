@@ -142,7 +142,8 @@ class Util
      */
     protected static function removeFunkyWhiteSpace($path)
     {
-        if (preg_match('#\p{C}+#u', $path)) {
+        // preg_match() returns false, not 0, for malformed UTF-8: treat that as corrupted too
+        if (0 !== preg_match('#\p{C}+#u', $path)) {
             throw CorruptedPathDetected::forPath($path);
         }
 

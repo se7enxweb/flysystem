@@ -49,7 +49,7 @@ class UtilTests extends TestCase
      */
     public function dbCorruptedPath()
     {
-        return [["some\0/path.txt"], ["s\x09i.php"]];
+        return [["some\0/path.txt"], ["s\x09i.php"], ["foo\x80\x1bbar"], ["foo\xc3\x28\x00bar"]];
     }
 
     public function mapProvider()

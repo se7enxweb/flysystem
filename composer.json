@@ -1,5 +1,5 @@
 {
-    "name": "league/flysystem",
+    "name": "se7enxweb/flysystem",
     "description": "File storage abstraction for PHP",
     "keywords": [
         "filesystem", "filesystems", "files", "storage", "aws",
@@ -15,6 +15,9 @@
         "psr-4": {
             "League\\Flysystem\\": "src"
         }
+    },
+    "replace": {
+        "league/flysystem": "self.version"
     },
     "require": {
         "php": "^7.2 || ^8.0",

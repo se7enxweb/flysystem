@@ -13,6 +13,7 @@ on:
 
 jobs:
   publish_subsplits:
+    if: github.repository_owner == 'thephpleague'
     runs-on: ubuntu-latest
     name: Publish package sub-splits
     steps:

@@ -22,6 +22,7 @@ env:
   FLYSYSTEM_AWS_S3_BUCKET: '${{ secrets.FLYSYSTEM_AWS_S3_BUCKET }}'
   FLYSYSTEM_TEST_DANGEROUS_THINGS: "yes"
   FLYSYSTEM_TEST_SFTP: "yes"
+  COMPOSER_NO_AUDIT: 0
 
 jobs:
   phpunit:
@@ -29,27 +30,43 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.experimental }}
     strategy:
+      fail-fast: false
+      # cloud-sdks: every release of aws/aws-sdk-php for PHP 7.2 to 8.0 has security advisories, and so have
+      # releases that google/cloud-storage needs there. Composer does not install them, so these PHP versions
+      # run without the two packages and without the tests of the AwsS3V3 and GoogleCloudStorage adapters.
+      # PHP 8.1 and newer run all tests.
       matrix:
-        php: [ '7.2', '7.3', '7.4' ]
+        php: [ '7.2', '7.3', '7.4', '8.0' ]
         composer-flags: [ '' ]
         experimental: [false]
-        upgrade-aws-sdk: [ 'no' ]
-        phpunit-flags: [ '--coverage-text' ]
+        cloud-sdks: [ 'no' ]
+        phpunit-flags: [ '--no-coverage' ]
         include:
-          - php: '8.0'
-            composer-flags: ''
-            experimental: false
-            phpunit-flags: '--no-coverage'
-            upgrade-aws-sdk: 'yes'
           - php: '8.1'
             composer-flags: ''
             experimental: false
             phpunit-flags: '--no-coverage'
-            upgrade-aws-sdk: 'yes'
+            cloud-sdks: 'yes'
+          - php: '8.2'
+            composer-flags: ''
+            experimental: false
+            phpunit-flags: '--no-coverage'
+            cloud-sdks: 'yes'
+          - php: '8.3'
+            composer-flags: ''
+            experimental: false
+            phpunit-flags: '--no-coverage'
+            cloud-sdks: 'yes'
+          - php: '8.4'
+            composer-flags: ''
+            experimental: false
+            phpunit-flags: '--no-coverage'
+            cloud-sdks: 'yes'
           - php: '7.2'
             composer-flags: '--prefer-lowest'
             experimental: false
             phpunit-flags: '--no-coverage'
+            cloud-sdks: 'no'
     steps:
       - uses: actions/checkout@v4
       - run: docker compose -f docker-compose.yml up -d
@@ -63,17 +80,26 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: pcov
           tools: composer:v2
+      - name: Leave out the packages Composer does not install on this PHP version
+        run: composer remove --dev --no-update aws/aws-sdk-php google/cloud-storage
+        if: ${{ matrix.cloud-sdks == 'no' }}
       - run: composer update --no-progress ${{ matrix.composer-flags }}
       - run: composer require --dev aws/aws-sdk-php:^3.147.3 ${{ matrix.composer-flags }}
-        if: ${{ matrix.upgrade-aws-sdk == 'yes' }}
+        if: ${{ matrix.cloud-sdks == 'yes' }}
       - run: php test_files/wait_for_sftp.php
       - run: php test_files/wait_for_ftp.php 2121
       - run: php test_files/wait_for_ftp.php 2122
-      - run: COMPOSER_OPTS='${{ matrix.composer-flags }}' vendor/bin/phpunit --exclude-group phpseclib3 ${{ matrix.phpunit-flags }}
+      - run: COMPOSER_OPTS='${{ matrix.composer-flags }}' vendor/bin/phpunit -v --exclude-group phpseclib3 ${{ matrix.phpunit-flags }}
+        if: ${{ matrix.cloud-sdks == 'yes' }}
+      - name: Tests without the AwsS3V3 and GoogleCloudStorage adapters
+        run: |
+          COMPOSER_OPTS='${{ matrix.composer-flags }}' vendor/bin/phpunit -v --exclude-group phpseclib3 ${{ matrix.phpunit-flags }} \
+            --filter '/^(?!League\\Flysystem\\(AwsS3V3|GoogleCloudStorage)\\)/'
+        if: ${{ matrix.cloud-sdks == 'no' }}
       - run: composer require --dev --with-all-dependencies phpseclib/phpseclib:^3.0 --no-progress ${{ matrix.composer-flags }}
       - run: vendor/bin/phpunit --group phpseclib3 ${{ matrix.phpunit-flags }}
       - run: vendor/bin/phpstan analyse
-        if: ${{ matrix.php == '7.4' }}
+        if: ${{ matrix.php == '8.1' }}
       - run: vendor/bin/php-cs-fixer fix --diff --dry-run
         continue-on-error: true
         if: ${{ matrix.php == '7.4' }}

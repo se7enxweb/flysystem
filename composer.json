@@ -16,7 +16,7 @@
             "League\\Flysystem\\": "src"
         }
     },
-    "replace": {
+    "provide": {
         "league/flysystem": "self.version"
     },
     "require": {
@@ -39,6 +39,7 @@
         "sabre/dav": "^4.1"
     },
     "conflict": {
+        "league/flysystem": "*",
         "guzzlehttp/ringphp": "<1.1.1"
     },
     "license": "MIT",

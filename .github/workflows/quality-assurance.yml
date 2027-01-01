@@ -22,10 +22,6 @@ env:
   FLYSYSTEM_AWS_S3_BUCKET: '${{ secrets.FLYSYSTEM_AWS_S3_BUCKET }}'
   FLYSYSTEM_TEST_DANGEROUS_THINGS: "yes"
   FLYSYSTEM_TEST_SFTP: "yes"
-  # CI only: every aws/aws-sdk-php release that still installs on PHP 7.2-8.0 carries a security
-  # advisory, so Composer's advisory blocking leaves nothing to install. The SDK is a dev
-  # dependency for the adapter tests only; the library itself never requires it.
-  COMPOSER_NO_SECURITY_BLOCKING: "1"
 
 jobs:
   phpunit:

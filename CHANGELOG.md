@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.12 - 2027-01-01
+
+### Changed
+
+- Provides `league/flysystem` instead of replacing it, and conflicts with the original. Composer no longer refuses this
+  package because of an advisory that names version numbers of the original. For the same reason Composer does not warn
+  about a new advisory for the original.
+
 ## 1.1.11 - 2026-10-24
 
 ### Security

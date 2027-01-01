@@ -20,7 +20,7 @@
             "email": "info@frenky.net"
         }
     ],
-    "replace": {
+    "provide": {
         "league/flysystem": "self.version"
     },
     "require": {
@@ -58,6 +58,7 @@
         "league/flysystem-ziparchive": "Allows you to use ZipArchive adapter"
     },
     "conflict": {
+        "league/flysystem": "*",
         "league/flysystem-sftp": "<1.0.6"
     },
     "extra": {

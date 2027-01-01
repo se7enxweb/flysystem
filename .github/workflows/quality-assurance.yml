@@ -81,7 +81,10 @@ jobs:
           coverage: pcov
           tools: composer:v2
       - name: Leave out the packages Composer does not install on this PHP version
-        run: composer remove --dev --no-update aws/aws-sdk-php google/cloud-storage
+        # The AWS package also brought Guzzle, which the test tools for connection faults use themselves.
+        run: |
+          composer remove --dev --no-update aws/aws-sdk-php google/cloud-storage
+          composer require --dev --no-update guzzlehttp/guzzle:^7.19.1
         if: ${{ matrix.cloud-sdks == 'no' }}
       - run: composer update --no-progress ${{ matrix.composer-flags }}
       - run: composer require --dev aws/aws-sdk-php:^3.147.3 ${{ matrix.composer-flags }}
